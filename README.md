@@ -110,6 +110,11 @@ D-Bus objects.
   - `control-persist-root-path` - Base location to persist zone property states
     on the BMC
     - Default = '/var/lib/phosphor-fan-presence/control'
+  - `machine-name` - Machine whose JSON config files in
+    `control/config_files/<machine-name>` are installed, including the expanded
+    `events.json` and `groups.json` if that machine has `templates/` directories
+    (see [Expanded JSON files](#expanded-json-files)).
+    - Default = ''
 
 #### YAML (Deprecated)
 
@@ -129,6 +134,25 @@ D-Bus objects.
 #### JSON
 
 [README](docs/control/README.md)
+
+##### Expanded JSON files
+
+Some machines (currently only `huygens`) keep `events.json` and `groups.json`
+templates in `control/config_files/<machine>/<model>/templates/`. Every build
+runs [`control/json/tools/expand.py`](control/json/tools/expand.py) on the
+templates of all machines, whatever `machine-name` is set to, so a bad template
+is caught by any build. Only the expanded files of the machine selected with
+`machine-name` are installed, alongside that machine's other config files.
+
+To see the expanded files after a local build:
+
+1. meson setup build
+2. ninja -C build
+3. The expanded files are in `build/control/<model>/`, for example
+   `build/control/com.ibm.Hardware.Chassis.Model.Huygens/events.json`.
+
+If a new `templates/` directory is added, re-run
+`meson setup --reconfigure build` so it is found.
 
 ---
 
