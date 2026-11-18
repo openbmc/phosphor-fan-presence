@@ -387,6 +387,33 @@ const std::vector<FanAssignment> getFanAssigns(const json& fanList,
         // enable tach redundancy by default
         bool tachRedundancyEnabled =
             fan.value<bool>("presence_tach_redundancy", true);
+        // fan controller data is optional
+        std::optional<FanControllerInfo> controller = std::nullopt;
+        if (fan.contains("fan_controller"))
+        {
+            if (!fan["fan_controller"].contains("bus_address") ||
+                !fan["fan_controller"].contains("driver_name") ||
+                !fan["fan_controller"].contains("bind_delay_ms"))
+            {
+                lg2::error(
+                    "Missing one of required fields 'bus_address, driver_name, bind_delay_ms' in 'fan_controller' object");
+                throw std::runtime_error(
+                    "Missing required field in 'fan_controller' object");
+            }
+            std::string address =
+                fan["fan_controller"]["bus_address"].get<std::string>();
+            std::string driver =
+                fan["fan_controller"]["driver_name"].get<std::string>();
+            size_t bindDelay =
+                fan["fan_controller"]["bind_delay_ms"].get<size_t>();
+            for (auto* prop : {&address, &driver})
+            {
+                expandVar(CHASSIS_VAR_NAME, *prop, std::to_string(chassisNum));
+                expandVar(NODE_VAR_NAME, *prop, std::to_string(chassisNum - 1));
+            }
+            controller = FanControllerInfo{
+                .address = address, .driver = driver, .bindDelayMS = bindDelay};
+        }
         // expand chassis and node variables in properties
         for (auto* prop : {&inventory, &shortName, &prettyName, &gpioName})
         {
@@ -400,7 +427,8 @@ const std::vector<FanAssignment> getFanAssigns(const json& fanList,
             .gpioInfo = GpioInfo{.name = gpioName,
                                  .isActiveLow = (gpioPolarity == "Low"),
                                  .tachRedundancy = tachRedundancyEnabled,
-                                 .fanPrettyName = prettyName}};
+                                 .fanPrettyName = prettyName},
+            .controllerInfo = controller};
         fanAssigns.push_back(def);
     }
     return fanAssigns;

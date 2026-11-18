@@ -40,7 +40,12 @@
                             "pretty_name": "Node ${node} Fan 0",
                             "presence_gpio": "presence-fan0-chassis${chassis}",
                             "presence_gpio_polarity": "Low",
-                            "presence_tach_redundancy": true
+                            "presence_tach_redundancy": true,
+                            "fan_controller": {
+                                "bus_address": "${chassis}75-0020",
+                                "driver_name": "ekra2l1",
+                                "bind_delay_ms": 1000
+                            }
                         },
                         {
                             "type": "systemFan",
@@ -49,7 +54,12 @@
                             "pretty_name": "Node ${node} Fan 1",
                             "presence_gpio": "presence-fan1-chassis${chassis}",
                             "presence_gpio_polarity": "Low",
-                            "presence_tach_redundancy": true
+                            "presence_tach_redundancy": true,
+                            "fan_controller": {
+                                "bus_address": "${chassis}74-0021",
+                                "driver_name": "ekra2l1",
+                                "bind_delay_ms": 1000
+                            }
                         },
                         {
                             "type": "systemFan",
@@ -58,7 +68,12 @@
                             "pretty_name": "Node ${node} Fan 2",
                             "presence_gpio": "presence-fan2-chassis${chassis}",
                             "presence_gpio_polarity": "Low",
-                            "presence_tach_redundancy": true
+                            "presence_tach_redundancy": true,
+                            "fan_controller": {
+                                "bus_address": "${chassis}76-0022",
+                                "driver_name": "ekra2l1",
+                                "bind_delay_ms": 1000
+                            }
                         },
                         {
                             "type": "systemFan",
@@ -67,7 +82,12 @@
                             "pretty_name": "Node ${node} Fan 3",
                             "presence_gpio": "presence-fan3-chassis${chassis}",
                             "presence_gpio_polarity": "Low",
-                            "presence_tach_redundancy": true
+                            "presence_tach_redundancy": true,
+                            "fan_controller": {
+                                "bus_address": "${chassis}73-0023",
+                                "driver_name": "ekra2l1",
+                                "bind_delay_ms": 1000
+                            }
                         }
                     ],
                     "fault_handling": {

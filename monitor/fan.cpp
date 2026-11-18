@@ -35,7 +35,8 @@ using namespace sdbusplus::bus::match;
 
 Fan::Fan(Mode mode, sdbusplus::bus_t& bus, const sdeventplus::Event& event,
          std::unique_ptr<trust::Manager>& trust, const FanDefinition& def,
-         ZoneBase& system, std::optional<multi_chassis::GpioInfo> gpioInfo) :
+         ZoneBase& system, std::optional<multi_chassis::GpioInfo> gpioInfo,
+         std::unique_ptr<multi_chassis::FanController> controller) :
     _mode(mode), _bus(bus), _event(event), _name(def.name),
     _deviation(def.deviation), _upperDeviation(def.upperDeviation),
     _numSensorFailsForNonFunc(def.numSensorFailsForNonfunc),
@@ -45,7 +46,7 @@ Fan::Fan(Mode mode, sdbusplus::bus_t& bus, const sdeventplus::Event& event,
     _monitorTimer(event, std::bind(std::mem_fn(&Fan::startMonitor), this)),
 #endif
     _system(system), _fanMissingErrorDelay(def.fanMissingErrDelay),
-    _setFuncOnPresent(def.funcOnPresent)
+    _setFuncOnPresent(def.funcOnPresent), _fanController(std::move(controller))
 {
     _monitorPresenceGpio = gpioInfo.has_value();
     if (_monitorPresenceGpio)
@@ -701,6 +702,21 @@ void Fan::gpioPollPresenceChanged()
         }
     }
     setPresenceViaNotify(_present);
+
+    // Bind or unbind the fan controller if needed. This is only done on an
+    // actual presence change and skipped for the initial Notify call for
+    // posting presence since the driver is already bound on startup.
+    if (_fanController)
+    {
+        if (_present)
+        {
+            _fanController->bind();
+        }
+        else
+        {
+            _fanController->unbind();
+        }
+    }
 }
 
 void Fan::setPresenceViaNotify(bool newPresent)
