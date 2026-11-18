@@ -1150,3 +1150,67 @@ TEST(MultiChassisJsonParserTest, RuntimeErrorTest)
     EXPECT_THROW(getFanDefs(fanTypes["fan_type_definitions"]),
                  std::runtime_error);
 }
+
+TEST(MultiChassisJsonParserTest, FanControllerTest)
+{
+    // fan_controller JSON object is optional
+    const auto fanAssigns = R"(
+    {
+        "fans": [
+            {
+                "type": "systemFan",
+                "inventory": "/system/chassis${chassis}/motherboard/fan0",
+                "short_name": "chassis${chassis}_fan0",
+                "pretty_name": "Node ${node} fan 0",
+                "presence_gpio": "fan0_chassis${chassis}_presence",
+                "presence_gpio_polarity": "Low",
+                "fan_controller": {
+                    "bus_address": "${chassis}75-0020",
+                    "driver_name": "ekra2l1",
+                    "bind_delay_ms": 1000
+                }
+            },
+            {
+                "type": "systemFan",
+                "inventory": "/system/chassis${chassis}/motherboard/fan1",
+                "short_name": "chassis${chassis}_fan1",
+                "pretty_name": "Node ${node} fan 1",
+                "presence_gpio": "fan1_chassis${chassis}_presence",
+                "presence_gpio_polarity": "Low",
+                "fan_controller": {
+                    "bus_address": "${chassis}74-0021",
+                    "driver_name": "driver_${chassis}",
+                    "bind_delay_ms": 0
+                }
+            },
+            {
+                "type": "systemFan",
+                "inventory": "/system/chassis${chassis}/motherboard/fan2",
+                "short_name": "chassis${chassis}_fan2",
+                "pretty_name": "Node ${node} fan 2",
+                "presence_gpio": "fan2_chassis${chassis}_presence",
+                "presence_gpio_polarity": "Low"
+            }
+        ]
+    })"_json;
+    std::vector<FanAssignment> actual = getFanAssigns(fanAssigns["fans"], 2);
+
+    ASSERT_EQ(actual.size(), 3);
+
+    auto controller0 = actual[0].controllerInfo;
+    auto controller1 = actual[1].controllerInfo;
+    if (!controller0.has_value() || !controller1.has_value())
+    {
+        FAIL() << "Error with parsing fan_controller objects";
+    }
+
+    EXPECT_EQ(controller0.value().address, "275-0020");
+    EXPECT_EQ(controller0.value().driver, "ekra2l1");
+    EXPECT_EQ(controller0.value().bindDelayMS, 1000);
+
+    EXPECT_EQ(controller1.value().address, "274-0021");
+    EXPECT_EQ(controller1.value().driver, "driver_2");
+    EXPECT_EQ(controller1.value().bindDelayMS, 0);
+
+    EXPECT_FALSE(actual[2].controllerInfo.has_value());
+}

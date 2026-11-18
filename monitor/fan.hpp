@@ -2,6 +2,7 @@
 
 #include "config.h"
 
+#include "fan_controller.hpp"
 #include "gpio.hpp"
 #include "multichassis_types.hpp"
 #include "tach_sensor.hpp"
@@ -87,7 +88,8 @@ class Fan
     Fan(Mode mode, sdbusplus::bus_t& bus, const sdeventplus::Event& event,
         std::unique_ptr<trust::Manager>& trust, const FanDefinition& def,
         ZoneBase& system,
-        std::optional<multi_chassis::GpioInfo> gpioInfo = std::nullopt);
+        std::optional<multi_chassis::GpioInfo> gpioInfo = std::nullopt,
+        std::unique_ptr<multi_chassis::FanController> controller = nullptr);
 
     /**
      * @brief Perform tasks needed to initialize the fan (e.g. register sensors,
@@ -426,6 +428,12 @@ class Fan
      * GPIO has been logged
      */
     bool _tachOverrideLogged = false;
+
+    /**
+     * @brief Optional Fan Controller interface for re-binding controller on a
+     * hotplug
+     */
+    std::unique_ptr<multi_chassis::FanController> _fanController;
 };
 
 } // namespace monitor

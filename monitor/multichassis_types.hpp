@@ -53,12 +53,19 @@ struct GpioInfo
     bool tachRedundancy;
     std::string fanPrettyName;
 };
+struct FanControllerInfo
+{
+    std::string address;
+    std::string driver;
+    size_t bindDelayMS;
+};
 struct FanAssignment
 {
     std::string type;
     std::string inventory;
     std::string shortName;
     GpioInfo gpioInfo;
+    std::optional<FanControllerInfo> controllerInfo = std::nullopt;
 };
 struct ZoneDefinition
 {
