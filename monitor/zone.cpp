@@ -526,9 +526,20 @@ void Zone::setFans(const ZoneDefinition& zoneConfig,
             }
         }
 
+        // check if fan controller info is provided for re-binding the driver on
+        // a hotplug
+        std::unique_ptr<FanController> ctlr = nullptr;
+        if (fan.controllerInfo.has_value())
+        {
+            auto controllerInfo = fan.controllerInfo.value();
+            ctlr = std::make_unique<FanController>(
+                controllerInfo.address, controllerInfo.driver,
+                controllerInfo.bindDelayMS);
+        }
         _fans.emplace_back(std::make_unique<Fan>(
             phosphor::fan::monitor::Mode::monitor, _bus, _event, _trust,
-            getFullDefFromType(*fanTypeConfig, fan), *this, fan.gpioInfo));
+            getFullDefFromType(*fanTypeConfig, fan), *this, fan.gpioInfo,
+            std::move(ctlr)));
 
         try
         {
